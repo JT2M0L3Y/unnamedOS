@@ -4,10 +4,11 @@ name = "unnamedOS"
 version = "0.0.4"
 
 [dependencies]
-bootloader = "0.9"
-spin = "0.12.3"
-volatile = "0.2.6"
-x86_64 = "0.15.5"
+bootloader = "0.9" 
+spin = "0.12.3" 
+uart_16550 = "0.6.0" # compatibility of 16550
+volatile = "0.2.6" 
+x86_64 = "0.15.5" 
 
 [dependencies.lazy_static]
 features = ["spin_no_std"]
@@ -22,5 +23,5 @@ test = true
 test-args = [
   "-device",
   "isa-debug-exit,iobase=0xf4,iosize=0x04", # 0xf4 normally untouched, 0x04 port size
-]
+] 
 test-success-exit-code = 33 # (0x10 << 1) | 1
