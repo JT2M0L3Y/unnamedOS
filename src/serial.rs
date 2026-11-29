@@ -1,0 +1,42 @@
+// src/serial.rs
+
+use lazy_static::lazy_static;
+use spin::Mutex;
+use uart_16550::{Config, Uart16550Tty, backend::PioBackend};
+
+// static writer, intialized exactly once
+lazy_static! {
+    pub static ref SERIAL1: Mutex<Uart16550Tty<PioBackend>> = Mutex::new(unsafe {
+        // port 0x3F8: std for first serial interface
+        Uart16550Tty::new_port(0x3F8, Config::default()).expect("failed to init UART")
+    });
+}
+
+#[doc(hidden)]
+pub fn _print(args: ::core::fmt::Arguments) {
+    use core::fmt::Write;
+    SERIAL1
+        .lock()
+        .write_fmt(args)
+        .expect("Printing to serial failed");
+}
+
+// print to host via serial interface
+#[macro_export]
+macro_rules! serial_print {
+    ($($arg:tt)*) => {
+      $crate::serial::_print(format_args!($($arg)*));
+    };
+}
+
+// print to host via serial interface, add newline
+#[macro_export]
+macro_rules! serial_println {
+    () => ($crate::serial_print!("\n"));
+    ($fmt:expr) => {
+      $crate::serial_print!(concat!($fmt, "\n"));
+    };
+    ($fmt:expr, $($arg:tt)*) => {
+      $crate::serial_print!(concat!($fmt, "\n"), $($arg)*);
+    };
+}

@@ -1,15 +1,13 @@
+// src/main.rs
+
 #![no_std] // don't link Rust std lib
 #![no_main] // disable all Rust entry points
+#![feature(custom_test_frameworks)]
+#![test_runner(unnamedOS::test_runner)]
+#![reexport_test_harness_main = "test_main"]
 
 use core::panic::PanicInfo;
-
-mod vga_buffer;
-
-#[panic_handler]
-fn panic(info: &PanicInfo) -> ! {
-    println!("{}", info);
-    loop {}
-}
+use unnamedOS::println;
 
 /**
  * entry point to program, default for most systems
@@ -32,5 +30,21 @@ fn panic(info: &PanicInfo) -> ! {
 pub extern "C" fn _start() -> ! {
     println!("Hello World{}", "!");
 
+    #[cfg(test)]
+    test_main();
+
     loop {}
+}
+
+#[cfg(not(test))]
+#[panic_handler]
+fn panic(info: &PanicInfo) -> ! {
+    println!("{}", info);
+    loop {}
+}
+
+#[cfg(test)]
+#[panic_handler]
+fn panic(info: &PanicInfo) -> ! {
+    unnamedOS::test_panic_handler(info)
 }
