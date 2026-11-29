@@ -23,7 +23,9 @@ test = true
 test-args = [
   "-device",
   "isa-debug-exit,iobase=0xf4,iosize=0x04", # 0xf4 normally untouched, 0x04 port size
-  "-serial",
+  "-serial", # use serial for print to console
   "stdio",
+  "-display", # prevent qemu gui on tests
+  "none",
 ] 
 test-success-exit-code = 33 # (0x10 << 1) | 1
